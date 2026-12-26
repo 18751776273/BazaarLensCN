@@ -1,0 +1,9 @@
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/build.ps1
+!/出售型物品清单.md
+!/src/
+/src/*
+!/src/*.cs
