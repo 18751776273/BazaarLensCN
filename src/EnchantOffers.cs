@@ -30,7 +30,9 @@ internal readonly struct EnchantOffers {
             }
             return new EnchantOffers(Effect(Lookup(id)));
         }
-        if(state.StateName!=ERunState.LevelUp)return default;
+        // Fate's Crossroads replaces Futura's choices with two level-up pedestals
+        // without leaving Encounter. Only inspect the offers, never the parent pool.
+        if(state.StateName!=ERunState.LevelUp && state.StateName!=ERunState.Encounter)return default;
         ITPedestalBehavior a=null,b=null;
         int left=int.MaxValue;
         void Add(Card card){
@@ -41,13 +43,22 @@ internal readonly struct EnchantOffers {
             if(a==null || position<left){b=a;a=effect;left=position;}
             else b=effect;
         }
-        if(state.SelectionSet?.Count>0){
-            foreach(var key in state.SelectionSet)
-                if(!string.IsNullOrEmpty(key))Add(Data.GetCard(key));
-        }else{
-            // The selection snapshot may arrive after the encounter views.
+        var selection=state.SelectionSet;
+        bool haveKeys=selection?.Count>0,missing=false;
+        if(haveKeys){
+            foreach(var key in selection){
+                if(string.IsNullOrEmpty(key))continue;
+                var card=Data.GetCard(key);
+                if(card==null)missing=true;
+                else Add(card);
+            }
+        }
+        if(!haveKeys || missing){
+            // Selection and entity snapshots can trail the views. When IDs are
+            // available, never mix in a departing encounter's old pedestals.
             foreach(var view in Data.CardAndSkillLookup.CardControllerDictionary.Values)
-                if(view is EncounterController e && e && e.isActiveAndEnabled && e.IsSelectableEncounter && !e.IsHeroPortrait)
+                if(view is EncounterController e && e && e.isActiveAndEnabled && e.IsSelectableEncounter &&
+                    !e.IsHeroPortrait && e.CardData!=null && (!haveKeys || selection.Contains(e.CardData.InstanceId.Value)))
                     Add(e.CardData);
         }
         return new EnchantOffers(a,b);

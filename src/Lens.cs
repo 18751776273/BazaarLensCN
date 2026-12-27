@@ -13,7 +13,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace BazaarLensCN {
-[BepInPlugin("local.bazaar.lenscn","Bazaar Lens CN","0.6.0")]
+[BepInPlugin("local.bazaar.lenscn","Bazaar Lens CN","0.6.1")]
 [DefaultExecutionOrder(1000)]
 [BepInProcess("TheBazaar.exe")]
 public sealed class Lens : BaseUnityPlugin {
