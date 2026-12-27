@@ -2,7 +2,7 @@
 
 《The Bazaar》简体中文辅助插件。游戏语音支持中英双语字幕。悬浮卡牌对比升级数值，按 Alt 查看附魔，右键商人查看当天物品池。另提供战斗计时、回放控制、探险转场跳过和快捷出售。
 
-[**下载 v0.6.1 安装包**](https://github.com/18751776273/BazaarLensCN/releases/download/v0.6.1/BazaarLensCN-0.6.1.zip) · [版本记录](https://github.com/18751776273/BazaarLensCN/releases) · [自动出售清单](出售型物品清单.md)
+[**下载 v0.6.2 安装包**](https://github.com/18751776273/BazaarLensCN/releases/download/v0.6.2/BazaarLensCN-0.6.2.zip) · [版本记录](https://github.com/18751776273/BazaarLensCN/releases) · [自动出售清单](出售型物品清单.md)
 
 > [!WARNING]
 > **默认开启自动出售，已有库存也会卖出，包含附魔版。** 快捷出售付费物品会先花金币购买。仅想查看信息时，请在进入对局前按下文关闭交易功能。非官方插件，使用前请确认游戏当前规则。
@@ -15,11 +15,11 @@
 2. 如未安装加载器，先将 [BepInEx 5.4.23.5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.5) 的 Windows x64 Mono 版解压到游戏目录。
 3. 下载本页的安装包，按原目录结构合并 `BepInEx` 文件夹。更新插件时替换 `BepInEx/plugins/BazaarLensCN.dll`，请勿保留两份 DLL。GitHub 的 Source code 压缩包仅供编译。
 4. **首次使用双语字幕需要另外下载台词表**，见下方[语音字幕](#语音字幕)。安装包仅含插件与说明。
-5. 启动游戏，在 `BepInEx/LogOutput.log` 查找 `Loading [Bazaar Lens CN 0.6.1]`。卸载时退出游戏，移出该 DLL，保留共用加载器。
+5. 启动游戏，在 `BepInEx/LogOutput.log` 查找 `Loading [Bazaar Lens CN 0.6.2]`。卸载时退出游戏，移出该 DLL，保留共用加载器。
 
 ## 语音字幕
 
-中文在上，英文在下，随角色语音出现在屏幕底部。字幕按实际播放的音频片段匹配，随语音结束或打断而消失。相同事件有多句时，以本次播放为准。找不到对应台词就跳过。战斗时字幕位于计时器上方，加载遮罩和出售确认优先显示。
+中文在上，英文在下，随角色语音在屏幕顶部居中显示。顶部留出约 1.25% 屏高的间距，长句向下换行。字幕按实际播放的音频片段匹配，随语音结束或打断而消失。相同事件有多句时，以本次播放为准。找不到对应台词就跳过。计时器和出售提示不会改变字幕位置。加载遮罩和出售确认优先显示。
 
 字幕使用 [BazaarPlusPlus 的公开台词表](https://github.com/BazaarPlusPlus/BazaarPlusPlus/blob/8bd5b8a5147689ba560805d46aaf95d7537ed748/bazaarplusplus-mod/src/BazaarPlusPlus.Core/Game/VoiceSubtitles/VoiceLinesCatalogFactory.cs)，测试时共 5,827 条双语记录。插件只读本地文件，无需同时安装 BazaarPlusPlus，不录音，不上传，也不会自动联网更新。
 
@@ -136,6 +136,10 @@ F8 关闭插件会解除暂停并取消定位。退出游戏后，可在配置�
 ```
 
 输出为 `build/BazaarLensCN.dll`。若加载器在其他目录，用 `-Loader` 指定包含 BepInEx 文件夹的目录。仓库不含游戏程序集或游戏资源。
+
+## v0.6.2 验证范围
+
+隔离 Unity 测试 940 项通过。核对了 7 种分辨率下长短台词的顶部边距、水平居中和换行范围。未在联网对局中目视验收。
 
 ## v0.6.1 验证范围
 

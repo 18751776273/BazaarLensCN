@@ -13,7 +13,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace BazaarLensCN {
-[BepInPlugin("local.bazaar.lenscn","Bazaar Lens CN","0.6.1")]
+[BepInPlugin("local.bazaar.lenscn","Bazaar Lens CN","0.6.2")]
 [DefaultExecutionOrder(1000)]
 [BepInProcess("TheBazaar.exe")]
 public sealed class Lens : BaseUnityPlugin {
@@ -206,7 +206,7 @@ public sealed class Lens : BaseUnityPlugin {
             }
             if(loading!=null){DrawLoading(loading,s,elapsed);return;}
             if(prompt!=null){DrawSalePrompt(prompt,s);return;}
-            if(caption)subtitles.Draw(label,s,timed,notice!=null);
+            if(caption)subtitles.Draw(label,s);
             if(timed){clock.Draw(label,s);return;}
             if(notice!=null){
                 if(loadingLabel==null)loadingLabel=new GUIStyle(label){alignment=TextAnchor.MiddleCenter};

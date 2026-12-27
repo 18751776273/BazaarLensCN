@@ -157,7 +157,7 @@ internal sealed class VoiceSubtitles : IDisposable {
     public void Dispose(){
         if(owner==this){owner=null;patches.UnpatchSelf();}
     }
-    Rect Layout(GUIStyle label,float scale,bool timed,bool notice,float width,float height,out float s,out float h1,out float h2){
+    Rect Layout(GUIStyle label,float scale,float width,float height,out float s,out float h1,out float h2){
         if(cn==null){
             cn=new GUIStyle(label){richText=false,alignment=TextAnchor.MiddleCenter,wordWrap=true};
             en=new GUIStyle(cn);
@@ -169,13 +169,13 @@ internal sealed class VoiceSubtitles : IDisposable {
         float w=Mathf.Min(maxWidth,Mathf.Ceil(Mathf.Max(cn.CalcSize(chinese).x,en.CalcSize(english).x))+12*s);
         h1=cn.CalcHeight(chinese,w)+2*s;
         h2=en.CalcHeight(english,w)+2*s;
-        float bottom=height-Mathf.Max(height*.04f,timed?84*s:0);
-        if(notice)bottom=Mathf.Min(bottom,height*.83f-16*s);
-        return new Rect((width-w)*.5f-16*s,bottom-h1-h2-21*s,w+32*s,h1+h2+21*s);
+        // Keep the top edge fixed as lines wrap, independently of the bottom HUD.
+        float top=Mathf.Max(6f,Mathf.Round(height/80f));
+        return new Rect((width-w)*.5f-16*s,top,w+32*s,h1+h2+21*s);
     }
-    public void Draw(GUIStyle label,float scale,bool timed,bool notice){
+    public void Draw(GUIStyle label,float scale){
         if(!Visible)return;
-        var rect=Layout(label,scale,timed,notice,Screen.width,Screen.height,out var s,out var h1,out var h2);
+        var rect=Layout(label,scale,Screen.width,Screen.height,out var s,out var h1,out var h2);
         float x=rect.x+16*s,y=rect.y+9*s,w=rect.width-32*s;
         GUI.color=new Color(.055f,.036f,.023f,.84f);
         GUI.DrawTexture(rect,Texture2D.whiteTexture);
