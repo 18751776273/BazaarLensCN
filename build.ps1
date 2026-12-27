@@ -18,7 +18,7 @@ foreach ($file in @($Csc, "$Game/TheBazaar_Data/Managed/TheBazaarRuntime.dll", "
 $managed=Join-Path $Game 'TheBazaar_Data\Managed'
 $out=Join-Path $PSScriptRoot 'build'
 New-Item -ItemType Directory -Force $out | Out-Null
-[string[]]$refs=@('mscorlib','System','System.Core','netstandard','System.Runtime','UnityEngine','UnityEngine.CoreModule','UnityEngine.UI','UnityEngine.UIModule','UnityEngine.IMGUIModule','UnityEngine.TextRenderingModule','UnityEngine.InputLegacyModule','Unity.InputSystem','UnityEngine.PhysicsModule','TheBazaarRuntime','BazaarGameClient','BazaarGameShared','BazaarBattleService','Unity.TextMeshPro','Newtonsoft.Json') | ForEach-Object { "/r:$managed\$_.dll" }
+[string[]]$refs=@('mscorlib','System','System.Core','netstandard','System.Runtime','UnityEngine','UnityEngine.CoreModule','UnityEngine.UI','UnityEngine.UIModule','UnityEngine.IMGUIModule','UnityEngine.TextRenderingModule','UnityEngine.InputLegacyModule','Unity.InputSystem','UnityEngine.PhysicsModule','TheBazaarRuntime','BazaarGameClient','BazaarGameShared','BazaarBattleService','Unity.TextMeshPro','Newtonsoft.Json','FMODUnity') | ForEach-Object { "/r:$managed\$_.dll" }
 $refs+="/r:$Loader\BepInEx\core\BepInEx.dll"
 $refs+="/r:$Loader\BepInEx\core\0Harmony.dll"
 [string[]]$src=(Get-ChildItem "$PSScriptRoot\src\*.cs").FullName

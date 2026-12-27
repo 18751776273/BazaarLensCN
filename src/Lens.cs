@@ -13,7 +13,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace BazaarLensCN {
-[BepInPlugin("local.bazaar.lenscn","Bazaar Lens CN","0.5.2")]
+[BepInPlugin("local.bazaar.lenscn","Bazaar Lens CN","0.6.0")]
 [DefaultExecutionOrder(1000)]
 [BepInProcess("TheBazaar.exe")]
 public sealed class Lens : BaseUnityPlugin {
@@ -36,6 +36,7 @@ public sealed class Lens : BaseUnityPlugin {
     ExpeditionTransition expeditions;
     QuickSales sales;
     CombatClock clock;
+    VoiceSubtitles subtitles;
     float UiScale=>Mathf.Clamp(Screen.height/1080f,0.8f,2.5f)*Mathf.Clamp(scale.Value,0.7f,1.6f);
     Font font;
     readonly Vector3[] corners=new Vector3[4];
@@ -61,6 +62,12 @@ public sealed class Lens : BaseUnityPlugin {
             clock=new CombatClock(()=>show && timer.Value && isActiveAndEnabled,Warn);
             Logger.LogInfo("Combat clock and replay controls ready.");
         }catch(Exception e){Logger.LogWarning("Combat clock unavailable: "+e);}
+        if(Config.Bind("Info","VoiceSubtitles",true,"Show Chinese and English captions for spoken dialogue").Value){
+            try{
+                subtitles=new VoiceSubtitles(System.IO.Path.Combine(Paths.ConfigPath,"BazaarLensCN","voice-lines.json"),
+                    text=>Logger.LogInfo(text));
+            }catch(Exception e){Logger.LogWarning("Subtitles unavailable: "+e);}
+        }
         Logger.LogInfo("Lens ready. F8 toggles display. Alt toggles enchantment previews.");
     }
     void Warn(Exception e){
@@ -73,8 +80,8 @@ public sealed class Lens : BaseUnityPlugin {
         current=null;view=null;body=title="";
     }
     void OnApplicationFocus(bool focused){if(!focused)sales?.CancelPrompt();}
-    void OnDisable(){clock?.Reset();sales?.Clear();expeditions?.Clear();shop.Close();Clear();}
-    void OnDestroy(){clock?.Dispose();sales?.Dispose();expeditions?.Dispose();shop.Dispose();layout.Dispose();if(font) Destroy(font);}
+    void OnDisable(){subtitles?.Tick(false,0);clock?.Reset();sales?.Clear();expeditions?.Clear();shop.Close();Clear();}
+    void OnDestroy(){subtitles?.Dispose();clock?.Dispose();sales?.Dispose();expeditions?.Dispose();shop.Dispose();layout.Dispose();if(font) Destroy(font);}
     // The game's IsCardTooltipDisplayed compares a tooltip to its sequence
     // component. Even on the same GameObject those are distinct Unity objects.
     internal static CardTooltipData ReadHover(TooltipParentComponent parent,out CardTooltipController ctrl){
@@ -100,6 +107,7 @@ public sealed class Lens : BaseUnityPlugin {
                 if(!show){expeditions?.Clear();sales?.Clear();}
                 Logger.LogInfo("Overlay "+(show?"on":"off"));
             }
+            subtitles?.Tick(show && Application.isFocused,Time.realtimeSinceStartup);
             try{clock?.Tick(UiScale);}catch(Exception e){clock?.Reset();Warn(e);}
             if(!show||!Application.isFocused){shop.Close();Clear();return;}
             sales?.Tick();
@@ -184,7 +192,9 @@ public sealed class Lens : BaseUnityPlugin {
         var notice=sales?.Notice;
         var prompt=sales?.Prompt;
         bool timed=clock?.Visible==true;
-        if(!timed && loading==null && prompt==null && notice==null && (current==null || !view || body.Length==0))return;
+        bool caption=subtitles?.Visible==true;
+        bool panel=current!=null && view && body.Length>0;
+        if(!caption && !timed && loading==null && prompt==null && notice==null && !panel)return;
         Color old=GUI.color;int depth=GUI.depth;
         try{
             GUI.depth=-5000;
@@ -196,6 +206,7 @@ public sealed class Lens : BaseUnityPlugin {
             }
             if(loading!=null){DrawLoading(loading,s,elapsed);return;}
             if(prompt!=null){DrawSalePrompt(prompt,s);return;}
+            if(caption)subtitles.Draw(label,s,timed,notice!=null);
             if(timed){clock.Draw(label,s);return;}
             if(notice!=null){
                 if(loadingLabel==null)loadingLabel=new GUIStyle(label){alignment=TextAnchor.MiddleCenter};
@@ -204,8 +215,8 @@ public sealed class Lens : BaseUnityPlugin {
                 Fill(toast,new Color(.11f,.07f,.04f,.96f));
                 GUI.color=new Color(1f,.82f,.52f);
                 GUI.Label(toast,notice,loadingLabel);
-                if(current==null || !view || body.Length==0)return;
             }
+            if(!panel)return;
             float pad=14*s,width=Mathf.Min(395*s,Screen.width*0.43f),inner=width-pad*2;
             float center=Mouse.current?.position.ReadValue().x??Screen.width/2f;
             var rect=view.CanvasContentRectTransform;

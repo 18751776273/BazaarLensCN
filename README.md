@@ -1,8 +1,8 @@
 # Bazaar Lens CN
 
-《The Bazaar》简体中文辅助插件。悬浮卡牌对比升级数值，按 Alt 查看附魔，右键商人查看当天物品池。另提供战斗计时、回放控制、探险转场跳过和快捷出售。
+《The Bazaar》简体中文辅助插件。游戏语音支持中英双语字幕。悬浮卡牌对比升级数值，按 Alt 查看附魔，右键商人查看当天物品池。另提供战斗计时、回放控制、探险转场跳过和快捷出售。
 
-[**下载 v0.5.2 安装包**](https://github.com/18751776273/BazaarLensCN/releases/download/v0.5.2/BazaarLensCN-0.5.2.zip) · [版本记录](https://github.com/18751776273/BazaarLensCN/releases) · [自动出售清单](出售型物品清单.md)
+[**下载 v0.6.0 安装包**](https://github.com/18751776273/BazaarLensCN/releases/download/v0.6.0/BazaarLensCN-0.6.0.zip) · [版本记录](https://github.com/18751776273/BazaarLensCN/releases) · [自动出售清单](出售型物品清单.md)
 
 > [!WARNING]
 > **默认开启自动出售，已有库存也会卖出，包含附魔版。** 快捷出售付费物品会先花金币购买。仅想查看信息时，请在进入对局前按下文关闭交易功能。非官方插件，使用前请确认游戏当前规则。
@@ -13,8 +13,19 @@
 
 1. 退出游戏。在 Steam 中右键游戏，选择「管理」→「浏览本地文件」，找到含 `TheBazaar.exe` 的目录。
 2. 如未安装加载器，先将 [BepInEx 5.4.23.5](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.5) 的 Windows x64 Mono 版解压到游戏目录。
-3. 下载本页的安装包，按原目录结构合并 `BepInEx` 文件夹。更新时只需替换 `BepInEx/plugins/BazaarLensCN.dll`，请勿保留两份 DLL。GitHub 的 Source code 压缩包仅供编译。
-4. 启动游戏，在 `BepInEx/LogOutput.log` 查找 `Loading [Bazaar Lens CN 0.5.2]`。卸载时退出游戏，移出该 DLL，保留共用加载器。
+3. 下载本页的安装包，按原目录结构合并 `BepInEx` 文件夹。更新插件时替换 `BepInEx/plugins/BazaarLensCN.dll`，请勿保留两份 DLL。GitHub 的 Source code 压缩包仅供编译。
+4. **首次使用双语字幕需要另外下载台词表**，见下方[语音字幕](#语音字幕)。安装包仅含插件与说明。
+5. 启动游戏，在 `BepInEx/LogOutput.log` 查找 `Loading [Bazaar Lens CN 0.6.0]`。卸载时退出游戏，移出该 DLL，保留共用加载器。
+
+## 语音字幕
+
+中文在上，英文在下，随角色语音出现在屏幕底部。字幕按实际播放的音频片段匹配，随语音结束或打断而消失。相同事件有多句时，以本次播放为准。找不到对应台词就跳过。战斗时字幕位于计时器上方，加载遮罩和出售确认优先显示。
+
+字幕使用 [BazaarPlusPlus 的公开台词表](https://github.com/BazaarPlusPlus/BazaarPlusPlus/blob/8bd5b8a5147689ba560805d46aaf95d7537ed748/bazaarplusplus-mod/src/BazaarPlusPlus.Core/Game/VoiceSubtitles/VoiceLinesCatalogFactory.cs)，测试时共 5,827 条双语记录。插件只读本地文件，无需同时安装 BazaarPlusPlus，不录音，不上传，也不会自动联网更新。
+
+1. 将 [voice-lines.json](https://cdn.bazaarplusplus.com/mod-data/voice-lines/voice-lines.json) 另存为 `BepInEx/config/BazaarLensCN/voice-lines.json`。缺少目录可手动创建。若浏览器直接显示文本，请右键链接另存为，检查文件名没有额外的 .txt。
+2. 重启游戏。可在 `BepInEx/LogOutput.log` 查找 `Bilingual subtitles ready` 与首次匹配时的 `First bilingual subtitle matched`。没有字幕表时其余功能仍可使用。
+3. 默认开启。要单独关闭，请退出游戏，在 `BepInEx/config/local.bazaar.lenscn.cfg` 的 `[Info]` 下设置 `VoiceSubtitles = false`。要更新字幕表，退出游戏后替换同名 JSON 文件。
 
 ## 只用信息显示
 
@@ -125,6 +136,10 @@ F8 关闭插件会解除暂停并取消定位。退出游戏后，可在配置�
 ```
 
 输出为 `build/BazaarLensCN.dll`。若加载器在其他目录，用 `-Loader` 指定包含 BepInEx 文件夹的目录。仓库不含游戏程序集或游戏资源。
+
+## v0.6.0 验证范围
+
+隔离 Unity 环境下 921 项检查通过。使用 FMOD 无声输出核对了瓦妮莎升级、待机和连点，以及爱伊拉进店、待机和连点共 6 个语音事件。检查了中断、超时、未知片段、原停止回调和 5 种分辨率下的长句布局。没有逐条验证全部语音，也未在联网实战中目视验收。
 
 ## v0.5.2 验证范围
 
