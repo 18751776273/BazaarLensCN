@@ -13,7 +13,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace BazaarLensCN {
-[BepInPlugin("local.bazaar.lenscn","Bazaar Lens CN","0.6.2")]
+[BepInPlugin("local.bazaar.lenscn","Bazaar Lens CN","0.7.0")]
 [DefaultExecutionOrder(1000)]
 [BepInProcess("TheBazaar.exe")]
 public sealed class Lens : BaseUnityPlugin {
@@ -37,6 +37,7 @@ public sealed class Lens : BaseUnityPlugin {
     QuickSales sales;
     CombatClock clock;
     VoiceSubtitles subtitles;
+    MonsterHistory history;
     float UiScale=>Mathf.Clamp(Screen.height/1080f,0.8f,2.5f)*Mathf.Clamp(scale.Value,0.7f,1.6f);
     Font font;
     readonly Vector3[] corners=new Vector3[4];
@@ -68,6 +69,13 @@ public sealed class Lens : BaseUnityPlugin {
                     text=>Logger.LogInfo(text));
             }catch(Exception e){Logger.LogWarning("Subtitles unavailable: "+e);}
         }
+        var track=Config.Bind("Info","MonsterHistory",true,"Record completed monster fights locally and show history");
+        var community=Config.Bind("Info","CommunityPicks",false,"Rank monster choices by community pick rate (F7)");
+        try{
+            history=new MonsterHistory(System.IO.Path.Combine(Paths.ConfigPath,"BazaarLensCN","monster-history.json"),
+                ()=>show && track.Value && isActiveAndEnabled,community,Warn);
+            Logger.LogInfo("Monster history ready.");
+        }catch(Exception e){Logger.LogWarning("Monster history unavailable: "+e);}
         Logger.LogInfo("Lens ready. F8 toggles display. Alt toggles enchantment previews.");
     }
     void Warn(Exception e){
@@ -80,8 +88,8 @@ public sealed class Lens : BaseUnityPlugin {
         current=null;view=null;body=title="";
     }
     void OnApplicationFocus(bool focused){if(!focused)sales?.CancelPrompt();}
-    void OnDisable(){subtitles?.Tick(false,0);clock?.Reset();sales?.Clear();expeditions?.Clear();shop.Close();Clear();}
-    void OnDestroy(){subtitles?.Dispose();clock?.Dispose();sales?.Dispose();expeditions?.Dispose();shop.Dispose();layout.Dispose();if(font) Destroy(font);}
+    void OnDisable(){history?.Clear();subtitles?.Tick(false,0);clock?.Reset();sales?.Clear();expeditions?.Clear();shop.Close();Clear();}
+    void OnDestroy(){history?.Dispose();subtitles?.Dispose();clock?.Dispose();sales?.Dispose();expeditions?.Dispose();shop.Dispose();layout.Dispose();if(font) Destroy(font);}
     // The game's IsCardTooltipDisplayed compares a tooltip to its sequence
     // component. Even on the same GameObject those are distinct Unity objects.
     internal static CardTooltipData ReadHover(TooltipParentComponent parent,out CardTooltipController ctrl){
@@ -104,12 +112,13 @@ public sealed class Lens : BaseUnityPlugin {
             var keyboard=Keyboard.current;
             if(keyboard!=null && keyboard.f8Key.wasPressedThisFrame){
                 show=!show;
-                if(!show){expeditions?.Clear();sales?.Clear();}
+                if(!show){history?.Clear();expeditions?.Clear();sales?.Clear();}
                 Logger.LogInfo("Overlay "+(show?"on":"off"));
             }
             subtitles?.Tick(show && Application.isFocused,Time.realtimeSinceStartup);
             try{clock?.Tick(UiScale);}catch(Exception e){clock?.Reset();Warn(e);}
             if(!show||!Application.isFocused){shop.Close();Clear();return;}
+            try{history?.Tick(sales?.Prompt!=null);}catch(Exception e){history?.Clear();Warn(e);}
             sales?.Tick();
             var parent=Data.TooltipParentComponent;
             shop.Tick(parent,parent ? primary.GetValue(parent) as CardTooltipController : null,Warn);
@@ -194,7 +203,8 @@ public sealed class Lens : BaseUnityPlugin {
         bool timed=clock?.Visible==true;
         bool caption=subtitles?.Visible==true;
         bool panel=current!=null && view && body.Length>0;
-        if(!caption && !timed && loading==null && prompt==null && notice==null && !panel)return;
+        bool historical=history?.Visible==true && Application.isFocused;
+        if(!historical && !caption && !timed && loading==null && prompt==null && notice==null && !panel)return;
         Color old=GUI.color;int depth=GUI.depth;
         try{
             GUI.depth=-5000;
@@ -206,6 +216,7 @@ public sealed class Lens : BaseUnityPlugin {
             }
             if(loading!=null){DrawLoading(loading,s,elapsed);return;}
             if(prompt!=null){DrawSalePrompt(prompt,s);return;}
+            if(historical)history.Draw(label,caption);
             if(caption)subtitles.Draw(label,s);
             if(timed){clock.Draw(label,s);return;}
             if(notice!=null){
