@@ -105,7 +105,7 @@ internal sealed class QuickSales : IDisposable {
         Register("AutoSellGumballs","Gumball","Sell colored gumballs including enchanted ones on the board and in the stash",gums);
         Register("AutoSellChocolateBars","Chocolate Bar","Sell Chocolate Bars including enchanted ones on the board and in the stash",new[]{chocolateBar});
         Register("AutoSellIslandFruit","Island fruit","Sell Coconut and Citrus, including enchanted ones",islandFruit);
-        Register("AutoSellSpareChange","Spare Change","Sell Spare Change, including enchanted ones",new[]{spareChange});
+        Register("AutoSellSpareChange","Spare Change","Sell only unenchanted Spare Change. Always keep enchanted copies.",new[]{spareChange});
         Register("AutoSellGoldChunk","Chunk of Gold","Sell Chunk of Gold including enchanted ones. Excludes Bar of Gold.",new[]{goldChunk});
         Register("AutoSellScrap","Scrap","Sell Scrap including enchanted ones. Buffs the leftmost Shield item.",new[]{scrap},false);
         Register("AutoSellTruffles","Truffles","Sell Truffles including enchanted ones. Buffs the leftmost item.",new[]{truffles},false);
@@ -317,7 +317,12 @@ internal sealed class QuickSales : IDisposable {
         AppState.CurrentState.SellCardCommand(item);
         log(kind+" sale command issued.");
     }
-    string AutoSaleKind(ItemCard item)=>automatic.TryGetValue(item.TemplateId,out var rule) && rule.option.Value ? rule.label : null;
+    string AutoSaleKind(ItemCard item){
+        // Red Envelope can generate valuable transform targets. Protect all
+        // enchantments, including new ones, regardless of source or section.
+        if(item.TemplateId==spareChange && item.Enchantment.HasValue)return null;
+        return automatic.TryGetValue(item.TemplateId,out var rule) && rule.option.Value ? rule.label : null;
+    }
     bool ScanSection(EInventorySection section){
         var inventory=section==EInventorySection.Hand?Data.Run.Player.Hand:Data.Run.Player.Stash;
         if(!(inventory is CardContainer bag))return false;
